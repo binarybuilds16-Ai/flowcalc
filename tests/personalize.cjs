@@ -1,0 +1,65 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM})
+ try{
+  const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true})
+  p.on('pageerror',err=>{throw err})
+  p.setDefaultTimeout(10000)
+  p.setDefaultNavigationTimeout(30000)
+ await p.goto(process.env.SITE||'http://127.0.0.1:3000/')
+  const c=s=>p.click(s),text=s=>p.textContent(s)
+  const touch=await p.context().newCDPSession(p)
+  const hold=async s=>{
+   const rect=await p.locator(s).boundingBox()
+   await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:rect.x+rect.width/2,y:rect.y+rect.height/2}]})
+   await p.waitForTimeout(700)
+   await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+   await p.waitForTimeout(200)
+   assert.equal(await p.locator('#positions [aria-pressed=true]').count(),1)
+   assert(await p.isVisible('#custom'))
+  }
+  const first='.quick button:first-child',done='#custom .primary'
+  await p.waitForTimeout(500)
+  assert.equal(await text('#keys button:nth-child(17)'),'.')
+  assert.equal(await text('#keys button:nth-child(18)'),'0')
+  await hold(first);await c('#available button:text("Themes")');await c(done)
+  await c(first);await c('#choices button[data-theme=Graphite]')
+  await p.keyboard.type('1000+500-200*2=')
+  assert.equal(await text('#result'),'2,600')
+  await p.screenshot({path:'/tmp/graphite.png'})
+  await hold('[data-key="AC"]')
+  await c('#positions button:nth-child(5)');await c(done)
+  assert.equal(await text('#result'),'2,600')
+  await p.reload()
+  assert.equal(await text('#keys button:first-child'),'7')
+  assert.equal(await text(first),'Themes')
+  await c('#keys button:first-child')
+  assert.equal(await text('#operand'),'7')
+  await c('.prefs');await c('#settings button:text("Shortcuts")')
+  await c('#positions button:first-child');await c('#positions button:last-child');await c(done)
+  assert.equal(await text('.quick button:last-child'),'Themes')
+  for(const [id,expected] of [['tax','118.00'],['change','25.00%'],['unitPrice','B is cheaper']]){
+   await c('.mode');await c('[data-id="'+id+'"]')
+   assert((await text('#'+id+' output')).includes(expected))
+   if(id==='tax'){
+    await p.fill('#tax input:first-of-type >> nth=0','118')
+    await p.selectOption('#tax select','remove')
+    assert.match(await text('#tax output'),/100.00/)
+   }
+   await c('#tool .close')
+  }
+  await c('[aria-label=History]')
+  for(const name of ['Coffee','Airport']){
+   await p.fill('#title',name);await c('#saveTape button')
+  }
+  await c('[aria-label="Pin Coffee"]')
+  assert.match(await text('#saved button:first-child >> nth=0'),/Coffee/)
+  await p.fill('#findTape','air')
+  assert.doesNotMatch(await text('#saved'),/Coffee/)
+  await c('#tape .close')
+  await c('.prefs');await c('#settings button:text("Keypad")')
+  await c('#custom button:text("Restore default")');await c(done)
+  assert.equal(await text('#keys button:first-child'),'AC')
+  console.log('Customization PASS')
+ }finally{await browser.close()}
+})()

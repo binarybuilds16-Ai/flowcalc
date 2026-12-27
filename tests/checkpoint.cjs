@@ -1,0 +1,25 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM})
+ try{
+  const page=await b.newPage({viewport:{width:390,height:844}})
+  await page.goto(process.env.SITE)
+  assert.equal(await page.title(),'FlowCalc - Smart Calculator')
+  await page.evaluate(()=>{
+   update({...empty(),rows:Array.from({length:128},(_,i)=>[i?'+':'','1'])})
+   for(const k of '5=7=')press(k)
+   undoStep(-1);undoStep(-1)
+   for(const k of '2=+12.50')press(k)
+  })
+  await page.reload()
+  assert.equal(await page.textContent('#result'),'135')
+  assert.equal(await page.textContent('#operand'),'12.50')
+  await page.evaluate(()=>{press('=');press('AC');undoStep(-1)})
+  await page.reload()
+  assert.equal(await page.textContent('#result'),'147.5')
+  await page.evaluate(()=>press('AC'))
+  await page.reload()
+  assert.equal(await page.textContent('#result'),'0')
+  console.log('Checkpoint and undo branch PASS')
+ }finally{await b.close()}
+})()

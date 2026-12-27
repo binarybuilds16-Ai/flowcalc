@@ -1,0 +1,9 @@
+{
+  "name":"flowcalc-web",
+  "private":true,
+  "scripts":{
+    "start":"python3 server.py",
+    "test":"python3 check.py"
+  },
+  "devDependencies":{"playwright":"1.62.1"}
+}

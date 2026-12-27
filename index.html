@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FlowCalc - Smart Calculator</title>
+<meta name="application-name" content="FlowCalc - Smart Calculator">
+<meta name="description" content="Use FlowCalc - Smart Calculator for editable running totals, scientific calculations, bill splitting, discounts and unit conversions. Your calculator works offline.">
+<meta name="theme-color" content="#3554d8">
+<link rel="icon" href="favicon.svg">
+<link rel="preload" href="fonts/manrope.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<body class="focused">
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+<symbol id="brand" viewBox="0 0 100 100"><linearGradient id="blueF" x2="1" y2="1"><stop stop-color="#3065E8"/><stop offset="1" stop-color="#4135B9"/></linearGradient><linearGradient id="face" x2="1" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#E7EBF4"/></linearGradient><linearGradient id="rail" x2="1" y2="1"><stop stop-color="#306DE6"/><stop offset="1" stop-color="#5242D6"/></linearGradient><g stroke="none"><rect width="100" height="100" rx="23" fill="url(#blueF)"/><path d="M0 43Q24 77 72 41Q87 31 100 35V47Q82 38 56 63Q21 89 0 66Z" fill="white" opacity=".16"/><path d="M0 52Q24 74 53 51Q78 34 100 39V52Q83 44 63 64Q27 85 0 71Z" fill="white" opacity=".16"/><path d="M0 65Q25 78 62 48Q82 34 100 54V57Q77 45 57 66Q28 84 0 80Z" fill="white" opacity=".16"/><path d="M0 76C42 61 76 72 100 25V41C75 45 55 91 0 76Z" fill="white" opacity=".16"/><path d="M29 16.7H71Q83.3 16.7 83.3 29V71Q83.3 83.3 71 83.3H29Q16.7 83.3 16.7 71V29Q16.7 16.7 29 16.7Z" transform="translate(0 1.5)" fill="#101D4F" opacity=".19"/><path d="M29 16.7H71Q83.3 16.7 83.3 29V71Q83.3 83.3 71 83.3H29Q16.7 83.3 16.7 71V29Q16.7 16.7 29 16.7Z" fill="url(#face)" stroke="white" stroke-opacity=".22" stroke-width=".55"/><path d="M58.6 22.8H71Q77.2 22.8 77.2 29V71Q77.2 77.2 71 77.2H58.6Q52.4 77.2 52.4 71V29Q52.4 22.8 58.6 22.8Z" transform="translate(0 1.5)" fill="#101D4F" opacity=".19"/><path d="M58.6 22.8H71Q77.2 22.8 77.2 29V71Q77.2 77.2 71 77.2H58.6Q52.4 77.2 52.4 71V29Q52.4 22.8 58.6 22.8Z" fill="url(#rail)" stroke="white" stroke-opacity=".22" stroke-width=".55"/><path d="M62.65 32.1a2.15 2.15 0 1 0 4.3 0a2.15 2.15 0 1 0 -4.3 0M62.65 39.7a2.15 2.15 0 1 0 4.3 0a2.15 2.15 0 1 0 -4.3 0" fill="white"/><g stroke-linecap="round" fill="none"><path id="signs" stroke="#11192D" stroke-width="3.85" d="M35.25 29.15V41.7M29 35.4H41.5M30.65 60.25L39.85 69.45M39.85 60.25L30.65 69.45"/><path d="M59.75 61.6H69.8M59.75 68.05H69.8" stroke="white" stroke-width="3.65"/></g></g></symbol>
+<symbol id="history" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7M12 7v6l4 2"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="3"/><path d="M5 16H4V4h11v1"/></symbol>
+</svg>
+<div id="silk" aria-hidden="true"></div>
+<header id="workspace">
+<a class="logo" href="./"><svg><use href="#brand"/></svg><span class="wordmark">FlowCalc<small>Smart Calculator</small></span></a>
+<nav><button data-view="calc" class="active" data-icon="calc">Calculator</button><button data-view="convert" data-icon="swap">Converter</button><button data-view="sheet" data-icon="grid">Sheet</button></nav>
+<div class="actions"><button data-icon="palette" onclick="openBox('themes')" aria-label="Themes"><span>Themes</span></button><button data-icon="settings" aria-label="Settings" onclick="openBox('settings')"></button>
+<button id="collapse" data-icon="collapse" title="Return to vertical calculator" aria-label="Return to vertical calculator"></button></div>
+</header>
+<main>
+<section id="calc" class="glass">
+<div class="row toolbar">
+<span class="miniLogo"><svg><use href="#brand"/></svg><span class="wordmark">FlowCalc<small>Smart Calculator</small></span></span><button class="mode" aria-label="Calculator modes" onclick="openBox('modes')"><span class="mobileBrand"><svg><use href="#brand"/></svg><span class="wordmark">FlowCalc<small>Smart Calculator</small></span></span><i data-icon="tape"></i><span id="mode">Vertical</span><i data-icon="down"></i></button>
+<div class="space"></div>
+<button id="undo" data-icon="undo" aria-label="Undo" title="Undo" onclick="undoStep(-1)"></button>
+<button id="redo" data-icon="redo" aria-label="Redo" title="Redo" onclick="undoStep(1)"></button>
+<button data-icon="history" aria-label="History" title="History and export" onclick="historyBox()"></button>
+<button class="prefs" data-icon="settings" onclick="openBox('settings')" aria-label="Calculator settings"></button>
+<button id="expand" data-icon="expand" title="Expand to full homepage" aria-label="Expand to full homepage" aria-controls="workspace"></button>
+</div>
+<div class="display"><svg class="waves" width="100%" height="100%" viewBox="0 0 420 150" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="white" stroke-opacity=".34" stroke-width=".8"><path d="M60 165 C205 165 270 35 438 8"/><path d="M60 167 C205 159 270 41 438 10"/><path d="M60 169 C205 153 270 47 438 12"/><path d="M60 171 C205 147 270 53 438 14"/><path d="M60 173 C205 141 270 59 438 16"/><path d="M60 175 C205 135 270 65 438 18"/><path d="M60 177 C205 129 270 71 438 20"/><path d="M60 179 C205 123 270 77 438 22"/><path d="M60 181 C205 117 270 83 438 24"/><path d="M60 183 C205 111 270 89 438 26"/><path d="M60 185 C205 105 270 95 438 28"/><path d="M60 187 C205 99 270 101 438 30"/><path d="M60 189 C205 93 270 107 438 32"/><path d="M60 191 C205 87 270 113 438 34"/><path d="M60 193 C205 81 270 119 438 36"/><path d="M60 195 C205 75 270 125 438 38"/><path d="M60 197 C205 69 270 131 438 40"/><path d="M60 199 C205 63 270 137 438 42"/><path d="M60 201 C205 57 270 143 438 44"/><path d="M60 203 C205 51 270 149 438 46"/><path d="M60 205 C205 45 270 155 438 48"/><path d="M60 207 C205 39 270 161 438 50"/><path d="M60 209 C205 33 270 167 438 52"/><path d="M60 211 C205 27 270 173 438 54"/><path d="M60 213 C205 21 270 179 438 56"/><path d="M60 215 C205 15 270 185 438 58"/></g></svg><div id="expr"></div><div class="row total"><output id="result" aria-live="polite"></output><button data-icon="copy" aria-label="Copy result" title="Copy total" onclick="copyTotal()"></button></div></div>
+<div id="vertical">
+<div class="record">
+<div class="row heading"><span id="count">Entries</span><span class="space"></span><span>Subtotal</span></div>
+<div id="viewport" tabindex="0" aria-label="Calculation entries, select a row to edit"><div id="ledger"></div></div>
+</div>
+<div class="quick" aria-label="Quick tools"></div>
+<div class="row draft"><span>New entry</span><button id="voice" data-icon="mic" aria-label="Voice input" title="Voice input"></button><span class="space"></span><span id="preview"></span><strong id="pending"></strong><output id="operand">0</output></div>
+</div>
+<div id="science" hidden></div>
+<div id="keys"></div>
+</section>
+<section id="convert" class="glass" hidden>
+<h1>Converter</h1><div id="conversion"><select id="category" aria-label="Conversion type"><option>Currency</option></select>
+<label for="amount">From</label><div class="field"><input id="amount" maxlength="22" value="100" inputmode="decimal"><select id="source" aria-label="From unit"></select></div>
+<div class="divider"><button data-icon="swap" id="swap" aria-label="Swap"></button></div>
+<label for="converted">To</label><div class="field"><output id="converted">—</output><select id="target" aria-label="To unit"></select></div>
+<div id="unitQuote"></div><div class="row" id="rateinfo"><a href="https://frankfurter.dev">Frankfurter ↗</a><span class="space"></span><span id="asof"></span><button id="reload" data-icon="reload" aria-label="Refresh"></button></div></div>
+</section>
+<section id="sheet" class="glass" hidden>
+<div class="row"><h1>Sheet layout</h1><span class="space"></span><select id="units" aria-label="Sheet unit"><option>in</option><option>cm</option><option>mm</option></select></div>
+<form id="layout"><h3>Material size</h3><div class="row"><label>Width<input type="number" required min="1" max="99999" step="any" id="sw" value="48"></label><label>Length<input type="number" required min="1" max="99999" step="any" id="sh" value="96"></label></div>
+<div class="row"><h3>Parts</h3><span class="space"></span><button type="button" onclick="addPart()" class="link">+ Add part</button></div>
+<div id="parts"></div>
+<label><input type="checkbox" id="rotate" checked> Allow 90° rotation</label>
+<button class="primary">Calculate layout</button></form>
+<div id="plan" hidden></div></section>
+</main>
+<footer><button data-icon="keyboard" onclick="openBox('shortcuts')">Keyboard shortcuts</button></footer>
+<dialog id="themes"><h2>Themes</h2><div id="choices"></div></dialog>
+<dialog id="custom" aria-labelledby="customTitle">
+<h2 id="customTitle">Customize</h2>
+<div id="customTabs" class="row"><button onclick="customize('quick')">Shortcuts</button><button onclick="customize('keys')">Keypad</button></div>
+<p id="customHint" aria-live="polite"></p>
+<div id="positions"></div><div id="available"></div>
+<div class="row"><button onclick="resetLayout()">Restore default</button><button class="primary" onclick="el('custom').close()">Done</button></div>
+</dialog>
+<dialog id="settings"><h2>Settings</h2><small>FlowCalc - Smart Calculator · 1.7</small>
+<h3>Appearance & layout</h3>
+<button data-icon="palette" onclick="openBox('themes')">Theme <span id="activeTheme"></span></button>
+<div class="row"><button data-icon="grid" onclick="customize('quick')">Shortcuts</button><button data-icon="calc" onclick="customize('keys')">Keypad</button></div>
+<small>Hold any shortcut or key to change its position.</small>
+<h3>Calculation</h3><label>Maximum decimal places<select id="precision"></select></label>
+<button data-icon="keyboard" onclick="openBox('shortcuts')">Keyboard shortcuts</button>
+<h3>Feedback</h3><label>Haptic feedback<input type="checkbox" id="touchFeedback"></label><label>Key sounds<input type="checkbox" id="sound"></label><label>Reduce motion<input type="checkbox" id="motion"></label>
+<hr><a href="FlowCalc-debug.apk" download="FlowCalc - Smart Calculator.apk">Android debug APK ↓</a><a href="FlowCalc.zip" download>Android Studio project ↓</a></dialog>
+<dialog id="modes" aria-labelledby="modeTitle">
+<div class="grip"></div><h2 id="modeTitle">Calculator modes</h2>
+<div id="modeList"></div>
+</dialog>
+<dialog id="tool" aria-labelledby="toolTitle">
+<button id="toolBack" aria-label="Back to calculator modes" onclick="openBox('modes')">‹</button>
+<h2 id="toolTitle"></h2>
+<div id="fractions" hidden>
+<div class="row fractions">
+<div><input aria-label="First numerator" value="1"><input aria-label="First denominator" value="2"></div>
+<select aria-label="Fraction operation"><option>+</option><option>−</option><option>×</option><option>÷</option></select>
+<div><input aria-label="Second numerator" value="1"><input aria-label="Second denominator" value="3"></div>
+</div><output></output></div>
+<div id="linear" hidden>
+<p>Solve ax + b = c</p>
+<div class="row"><label>a<input value="2"></label><label>b<input value="3"></label><label>c<input value="11"></label></div>
+<output></output></div>
+<div id="base" hidden>
+<label>Number<input value="FF" maxlength="1024" autocapitalize="characters" spellcheck="false"></label>
+<div class="row"><label>From base<select></select></label><label>To base<select></select></label></div>
+<button type="button" id="flipBase">Swap bases</button><output></output></div>
+<div id="gold" hidden>
+<div class="row goldMode"><button id="spot" aria-pressed="true">Spot price</button><button id="manual" aria-pressed="false">My price</button></div>
+<div class="row"><label>Weight (g)<input value="10" inputmode="decimal"></label><label>Purity (karats)<input value="22" inputmode="decimal"></label></div>
+<div class="row"><label>24K price per gram<input id="goldRate" readonly placeholder="Checking…" inputmode="decimal"></label><label>Currency<select id="goldCode"><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option><option>SAR</option><option>JPY</option></select></label></div>
+<output aria-live="polite"></output><div id="pricing"><div class="row"><a href="https://gold-api.com/">Gold API ↗</a><button id="goldRefresh" data-icon="reload" aria-label="Refresh spot price"></button></div><small id="goldTime" role="status">Checking…</small></div><p>Estimated metal value only. Local premiums, making charges and taxes are excluded.</p></div>
+<div id="tax" hidden>
+<label>Amount<input inputmode="decimal" value="100"></label>
+<div class="row"><label>Tax (%)<input inputmode="decimal" value="18"></label><label>Calculation<select><option value="add">Add tax</option><option value="remove">Remove tax</option></select></label></div>
+<output aria-live="polite"></output><button id="useTax">Use result</button></div>
+<div id="change" hidden>
+<div class="row"><label>Original value<input inputmode="decimal" value="100"></label><label>New value<input inputmode="decimal" value="125"></label></div>
+<output aria-live="polite"></output></div>
+<div id="unitPrice" hidden>
+<p>Use the same unit for both quantities.</p>
+<div class="row"><label>Price A<input inputmode="decimal" value="10"></label><label>Quantity A<input inputmode="decimal" value="4"></label></div>
+<div class="row"><label>Price B<input inputmode="decimal" value="15"></label><label>Quantity B<input inputmode="decimal" value="7"></label></div>
+<output aria-live="polite"></output></div>
+<div id="discount" hidden>
+<label>Original price<input inputmode="decimal" value="100"></label>
+<div class="row"><label>Discount (%)<input inputmode="decimal" value="20"></label><label>Tax (%)<input inputmode="decimal" value="0"></label></div>
+<output aria-live="polite"></output><button class="primary" id="usePrice">Use final price</button></div>
+<div id="split" hidden>
+<label>Bill amount<input inputmode="decimal" value="100"></label>
+<div class="row"><label>Tip (%)<input value="10" inputmode="decimal"></label><label>People<input value="3" inputmode="numeric"></label></div>
+<output></output></div>
+<div id="graph" hidden>
+<label>y = <input id="formula" value="sin(x)" maxlength="100" spellcheck="false" autocomplete="off"></label>
+<canvas id="plot" width="700" height="560" aria-label="Function graph"></canvas>
+<div class="row"><button id="out" aria-label="Zoom out">−</button><button id="homePlot">Reset</button><button id="in" aria-label="Zoom in">+</button></div>
+<p>Drag to pan. Use radians and explicit multiplication, e.g. 2*x + 1 or x^2 − 4.</p>
+<label>Evaluate at x<input id="trace" value="0"></label><output></output></div>
+<div id="ink" hidden>
+<p>Draw one digit or operator at a time. Choose a match below to add it to your expression.</p>
+<canvas id="pad" width="560" height="330" aria-label="Handwriting pad"></canvas>
+<div class="row" id="matches"></div>
+<div class="row"><button id="undoStroke">Undo stroke</button><button id="erase">Clear drawing</button></div>
+<label>Expression<input id="written" maxlength="140" placeholder="Write or type a calculation"></label>
+<div class="row"><button id="deleteInk">⌫</button><button id="clearInk">AC</button><button id="evalInk">=</button></div>
+<output></output></div>
+<div id="measure" hidden>
+<p>Calibrate first. Adjust the line to match the short edge of a standard bank card (53.98 mm).</p>
+<div id="guide"></div>
+<input aria-label="Calibrate ruler" type="range" min="80" max="320" step="0.5" id="calibration">
+<button id="lockScale">Set calibration</button>
+<div id="ruler"></div><label>Distance in millimeters<input id="distance" type="range" value="0" min="0" max="100" step="0.5"></label><output id="lengthReading"></output>
+<p>Approximate centimeters. Recalibrate after zooming or switching screens.</p>
+<button id="lengthUnits">Convert measurements →</button></div>
+<div id="exchange" hidden></div>
+<footer id="toolActions"><button id="copyTool">Copy result</button><button id="recordTool">Save result</button></footer>
+</dialog>
+<dialog id="memory"><h2>Memory</h2><small>MC clears · MR recalls · M+ adds · M− subtracts</small><p id="register"></p><div class="row" id="memkeys"></div></dialog>
+<dialog id="shortcuts"><h2>Keyboard shortcuts</h2><p>Add entry <kbd>Enter</kbd></p><p>Operators <kbd>+ − * / %</kbd></p><p>Delete digit <kbd>Backspace</kbd></p><p>Clear <kbd>Esc</kbd></p><p>Undo / redo <kbd>Ctrl Z / Y</kbd></p><p>History <kbd>H</kbd></p></dialog>
+<dialog id="tape"><h2>Calculation history</h2>
+<p id="summary"></p>
+<form id="saveTape" class="row"><input id="title" placeholder="Name this tape" aria-label="Tape name" maxlength="60" required><button>Save</button></form>
+<div class="row"><button onclick="startTape()">New tape</button><button onclick="exportTape()">Export text</button><button onclick="exportTape(true)">CSV</button></div>
+<div id="activityTabs"><button id="recentTab" autofocus>Recent</button><button id="namedTab">Named tapes</button></div>
+<section id="recentPanel">
+<div id="filters"><input type="search" id="recentSearch" aria-label="Search recent calculations" placeholder="Search calculations"><select id="modeFilter" aria-label="History mode"><option value="">All modes</option></select></div>
+<div id="events"></div>
+<div id="historyStatus" role="status"></div>
+<div id="archiveActions"><button id="recover" hidden>Restore backup</button><button id="clearRecent">Clear recent</button></div>
+</section>
+<section id="namedPanel" hidden><div class="row"><input type="search" id="findTape" placeholder="Search name or total" aria-label="Search history"><select id="sortTape" aria-label="Sort history"><option>Newest</option><option>Oldest</option><option>Name</option></select></div><div id="saved"></div></section></dialog>
+<dialog id="editor"><h2 id="prompt">Edit number</h2><form id="edit"><select id="editOp" aria-label="Operator"><option>+</option><option>−</option><option>×</option><option>÷</option></select><input id="entry" aria-label="Number" maxlength="76" required><button class="primary">Save number</button><button type="button" id="removeRow">Delete entry</button></form></dialog>
+<div id="toast" role="status"></div>
+<script src="demo.js"></script><script src="currency.js"></script><script src="history.js"></script>
+</html>
