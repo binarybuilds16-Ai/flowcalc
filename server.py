@@ -44,7 +44,9 @@ def price(value):
 
 
 def fetch():
-    rows = get_json("https://api.frankfurter.dev/v2/rates?base=USD")
+    # The undated feed can include next-day observations ahead of UTC.
+    today = datetime.now(timezone.utc).date()
+    rows = get_json(f"https://api.frankfurter.dev/v2/rates?base=USD&date={today}")
     rates = {"USD": "1"}
     dates = {}
     for row in rows:
