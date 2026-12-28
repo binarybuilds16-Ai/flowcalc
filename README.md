@@ -102,3 +102,15 @@ For hosted deployment run a threaded WSGI server targeting server:application be
 In Settings, enable Haptic feedback or Key sounds. Each switch previews its own effect when enabled in the main calculator. Android key tones follow media volume and are suppressed in silent and vibrate modes. Vibration requires hardware and system touch feedback. In a browser, availability depends on the Vibration and Web Audio APIs.
 
 The launcher uses the blue calculator design. On compatible launchers, Android's themed icons option uses the monochrome operator shapes. Within Glass, the logo changes with each of the eight themes. The older Classic view keeps the blue tile. Rebuild the vector resources from the project root with `python tools/brand.py`, then run `python sync_android.py` and rebuild the APK. Run `node tools/export-icon.cjs` to render the 512 px PNG.
+
+## Automatic APK updates
+
+The Build FlowCalc APK workflow runs on pushes to main or manually from Actions on main. Download **FlowCalc-APK** from the successful run and extract it. The unsigned intermediate is for the signing job only. Keep your installed copy if the signature check fails.
+
+An administrator must run this once on a trusted machine with GitHub CLI, Python 3 and the JDK. Use the original FlowCalc 1.7 debug keystore. A newly generated Android Studio key will fail the certificate check.
+
+    python3 tools/setup-signing.py /path/to/original/debug.keystore
+
+The script checks the certificate, restricts the flowcalc-signing environment to main, verifies that restriction, sets FLOWCALC_KEYSTORE_BASE64 through GitHub CLI if absent, then requests a build. Keep an encrypted offline backup. Anyone able to change workflows on main could use that key. Review workflow changes carefully.
+
+This preserves the existing sideloaded app's debug signing identity. Use a separate release signing plan before Play Store publication. Do not commit keystores, encoded keys or credentials.
